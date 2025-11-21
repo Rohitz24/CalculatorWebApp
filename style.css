@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #36d1dc, #5b86e5);
+  transition: background 0.3s ease;
+}
+
+body.dark {
+  background: linear-gradient(135deg, #1c1c1c, #121212);
+}
+
+.calculator {
+  background: #fefefe;
+  border-radius: 25px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  padding: 25px;
+  width: 360px;
+  transition: all 0.3s ease;
+}
+
+body.dark .calculator {
+  background: #2b2b2b;
+}
+
+#display {
+  width: 100%;
+  height: 80px;
+  font-size: 28px;
+  text-align: right;
+  padding: 15px;
+  border: none;
+  border-radius: 15px;
+  background: #f3f3f3;
+  color: #222;
+  margin-bottom: 25px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  overflow-x: auto;
+}
+
+body.dark #display {
+  background: #3a3a3a;
+  color: #fff;
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.1);
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+button {
+  height: 70px;
+  font-size: 22px;
+  font-weight: 500;
+  border: none;
+  border-radius: 18px;
+  background: #e6e6e6;
+  color: #111;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.25);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+/* 🟦 Operator buttons (blue) */
+button:where(:is([data-op], .operator)) {
+  background: #4e8ef7;
+  color: #fff;
+}
+
+button[data-op]:hover {
+  background: #3a75d8;
+}
+
+/* ⚙️ Functional buttons (gray) */
+button:where([data-func], .function) {
+  background: #d9d9d9;
+  font-weight: 600;
+}
+
+body.dark button[data-func] {
+  background: #555;
+  color: #fff;
+}
+
+/* 🌗 Dark mode general button color */
+body.dark button {
+  background: #444;
+  color: #fff;
+}
+
+/* ☀️ Theme toggle */
+.theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 26px;
+  background: white;
+  border-radius: 12px;
+  padding: 8px 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: all 0.3s;
+}
+
+body.dark .theme-toggle {
+  background: #444;
+  color: white;
+}
+
+/* 📱 Responsive */
+@media (max-width: 420px) {
+  .calculator {
+    width: 90%;
+    padding: 18px;
+  }
+
+  button {
+    height: 60px;
+    font-size: 18px;
+    border-radius: 15px;
+  }
+
+  #display {
+    height: 65px;
+    font-size: 24px;
+  }
+}

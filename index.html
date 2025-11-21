@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Calculator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">🌙</div>
+
+  <div class="calculator" role="application" aria-label="smart calculator">
+    <input type="text" id="display" disabled aria-label="calculator display" />
+
+    <div class="buttons" role="grid">
+  <button data-func>MC</button>
+  <button data-func>MR</button>
+  <button data-func>M+</button>
+  <button data-func>M-</button>
+
+  <button data-func>C</button>
+  <button data-func>DEL</button>
+  <button data-func>(</button>
+  <button data-func>)</button>
+
+  <button data-op>%</button>
+  <button data-op>√</button>
+  <button data-op>÷</button>
+  <button data-op>*</button>
+
+  <button>7</button>
+  <button>8</button>
+  <button>9</button>
+  <button data-op>-</button>
+
+  <button>4</button>
+  <button>5</button>
+  <button>6</button>
+  <button data-op>+</button>
+
+  <button>1</button>
+  <button>2</button>
+  <button>3</button>
+  <button data-op>=</button>
+
+  <button>.</button>
+  <button>0</button>
+</div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
