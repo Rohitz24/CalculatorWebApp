@@ -1,31 +1,58 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   font-family: 'Poppins', sans-serif;
+  user-select: none;
 }
 
 body {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: linear-gradient(135deg, #36d1dc, #5b86e5);
   transition: background 0.3s ease;
+  padding: 15px;
 }
 
 body.dark {
   background: linear-gradient(135deg, #1c1c1c, #121212);
 }
 
+.theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  font-size: 24px;
+  background: #ffffff;
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+body.dark .theme-toggle {
+  background: #333333;
+  color: #ffffff;
+}
+
 .calculator {
   background: #fefefe;
-  border-radius: 25px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  padding: 25px;
-  width: 360px;
+  border-radius: 24px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+  padding: 24px;
+  width: 100%;
+  max-width: 380px;
   transition: all 0.3s ease;
 }
 
@@ -33,25 +60,51 @@ body.dark .calculator {
   background: #2b2b2b;
 }
 
+.display-container {
+  background: #f3f3f3;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 90px;
+  transition: background 0.3s ease;
+}
+
+body.dark .display-container {
+  background: #3a3a3a;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.sub-display {
+  font-size: 14px;
+  color: #777777;
+  text-align: right;
+  min-height: 20px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+body.dark .sub-display {
+  color: #aaa;
+}
+
 #display {
   width: 100%;
-  height: 80px;
-  font-size: 28px;
+  font-size: 30px;
+  font-weight: 600;
   text-align: right;
-  padding: 15px;
   border: none;
-  border-radius: 15px;
-  background: #f3f3f3;
-  color: #222;
-  margin-bottom: 25px;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  background: transparent;
+  color: #222222;
+  outline: none;
   overflow-x: auto;
 }
 
 body.dark #display {
-  background: #3a3a3a;
-  color: #fff;
-  box-shadow: inset 0 2px 4px rgba(255,255,255,0.1);
+  color: #ffffff;
 }
 
 .buttons {
@@ -61,88 +114,83 @@ body.dark #display {
 }
 
 button {
-  height: 70px;
-  font-size: 22px;
+  height: 64px;
+  font-size: 20px;
   font-weight: 500;
   border: none;
-  border-radius: 18px;
+  border-radius: 16px;
   background: #e6e6e6;
-  color: #111;
+  color: #111111;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+  transition: all 0.15s ease;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
 }
 
 button:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
-/* 🟦 Operator buttons (blue) */
-button:where(:is([data-op], .operator)) {
+/* Operational & functional styles */
+button[data-op] {
   background: #4e8ef7;
-  color: #fff;
+  color: #ffffff;
 }
 
 button[data-op]:hover {
   background: #3a75d8;
 }
 
-/* ⚙️ Functional buttons (gray) */
-button:where([data-func], .function) {
+button[data-func] {
   background: #d9d9d9;
   font-weight: 600;
 }
 
-body.dark button[data-func] {
-  background: #555;
-  color: #fff;
-}
-
-/* 🌗 Dark mode general button color */
 body.dark button {
-  background: #444;
-  color: #fff;
+  background: #444444;
+  color: #ffffff;
 }
 
-/* ☀️ Theme toggle */
-.theme-toggle {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  font-size: 26px;
-  background: white;
-  border-radius: 12px;
-  padding: 8px 10px;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-  transition: all 0.3s;
+body.dark button[data-func] {
+  background: #555555;
+  color: #ffffff;
 }
 
-body.dark .theme-toggle {
-  background: #444;
-  color: white;
+body.dark button[data-op] {
+  background: #4e8ef7;
+  color: #ffffff;
 }
 
-/* 📱 Responsive */
-@media (max-width: 420px) {
+/* Responsiveness across devices */
+@media (max-width: 480px) {
   .calculator {
-    width: 90%;
-    padding: 18px;
+    padding: 16px;
+    border-radius: 20px;
   }
 
   button {
-    height: 60px;
+    height: 56px;
     font-size: 18px;
-    border-radius: 15px;
+    border-radius: 14px;
+  }
+
+  .buttons {
+    gap: 8px;
   }
 
   #display {
-    height: 65px;
-    font-size: 24px;
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 340px) {
+  button {
+    height: 48px;
+    font-size: 16px;
   }
 }

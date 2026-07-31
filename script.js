@@ -1,25 +1,53 @@
-const display = document.getElementById("display");
-const buttons = document.querySelectorAll("button");
-const themeToggle = document.getElementById("theme-toggle");
+document.addEventListener("DOMContentLoaded", () => {
+  const display = document.getElementById("display");
+  const subDisplay = document.getElementById("sub-display");
+  const buttons = document.querySelectorAll("button");
+  const themeToggle = document.getElementById("theme-toggle");
 
-let memory = 0;
-let expression = "";
+  let memory = 0;
+  let expression = "";
 
-// Theme toggle
-themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-  themeToggle.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
-});
+  // Theme Toggle Logic
+  themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    themeToggle.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+  });
 
-// Handle button clicks
-buttons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const value = btn.textContent;
+  // Handle Button Clicks
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const value = btn.textContent.trim();
+      handleInput(value);
+    });
+  });
 
+  // Keyboard Navigation & Input Support
+  document.addEventListener("keydown", (event) => {
+    const key = event.key;
+
+    if (/[0-9.]/.test(key)) {
+      handleInput(key);
+    } else if (key === "+" || key === "-" || key === "*" || key === "/") {
+      const opMap = { "/": "÷", "*": "*" };
+      handleInput(opMap[key] || key);
+    } else if (key === "%" || key === "(" || key === ")") {
+      handleInput(key);
+    } else if (key === "Enter" || key === "=") {
+      event.preventDefault();
+      handleInput("=");
+    } else if (key === "Backspace") {
+      handleInput("DEL");
+    } else if (key === "Escape" || key.toLowerCase() === "c") {
+      handleInput("C");
+    }
+  });
+
+  function handleInput(value) {
     switch (value) {
       case "C":
         expression = "";
         display.value = "";
+        subDisplay.textContent = "";
         break;
 
       case "DEL":
@@ -33,19 +61,22 @@ buttons.forEach((btn) => {
 
       case "M+":
         memory += parseFloat(display.value || 0);
+        showMemoryToast();
         break;
 
       case "M-":
         memory -= parseFloat(display.value || 0);
+        showMemoryToast();
         break;
 
       case "MR":
-        display.value = memory;
+        display.value = memory.toString();
         expression = memory.toString();
         break;
 
       case "MC":
         memory = 0;
+        showMemoryToast();
         break;
 
       default:
@@ -53,65 +84,51 @@ buttons.forEach((btn) => {
         display.value = expression;
         break;
     }
-  });
-});
-
-// Keyboard support
-document.addEventListener("keydown", (event) => {
-  const key = event.key;
-
-  if (/[0-9+\-*/().]/.test(key)) {
-    expression += key;
-    display.value = expression;
-  } else if (key === "Enter") {
-    event.preventDefault();
-    evaluateExpression();
-  } else if (key === "Backspace") {
-    expression = expression.slice(0, -1);
-    display.value = expression;
-  } else if (key.toLowerCase() === "c") {
-    expression = "";
-    display.value = "";
   }
-});
 
-function evaluateExpression() {
-  try {
-    let sanitized = expression;
+  function evaluateExpression() {
+    if (!expression) return;
 
-    // Replace operators with JS equivalents
-    sanitized = sanitized.replace(/÷/g, "/").replace(/\*/g, "*");
+    try {
+      subDisplay.textContent = expression + " =";
+      let sanitized = expression;
 
-    // Add implicit multiplication
-    sanitized = sanitized.replace(/(\d|\))\s*\(/g, "$1*(");
-    sanitized = sanitized.replace(/\)\s*(\d|\()/g, ")*$1");
-    sanitized = sanitized.replace(/(\d|\))\s*√/g, "$1*Math.sqrt");
+      // Replace visually presented operators with JavaScript math equivalents
+      sanitized = sanitized.replace(/÷/g, "/");
 
-    // Handle square root and percent
-    sanitized = sanitized.replace(/√\s*\(/g, "Math.sqrt(");
-    sanitized = sanitized.replace(/√\s*([0-9]+(?:\.[0-9]+)?)/g, "Math.sqrt($1)");
-    sanitized = sanitized.replace(/(\d+(\.\d+)?|\))%/g, "($1/100)");
+      // Handle implicit multiplication (e.g., 5(2) -> 5*(2))
+      sanitized = sanitized.replace(/(\d|\))\s*\(/g, "$1*(");
+      sanitized = sanitized.replace(/\)\s*(\d|\()/g, ")*$1");
+      sanitized = sanitized.replace(/(\d|\))\s*√/g, "$1*Math.sqrt");
 
-    // Cleanup repeated operators
-    sanitized = sanitized.replace(/([+\-*/]){2,}/g, (m) => m.slice(-1));
-    sanitized = sanitized.replace(/\s+/g, "");
+      // Handle square root logic
+      sanitized = sanitized.replace(/√\s*\(/g, "Math.sqrt(");
+      sanitized = sanitized.replace(/√\s*([0-9]+(?:\.[0-9]+)?)/g, "Math.sqrt($1)");
 
-    // Evaluate safely
-    const result = Function(`"use strict"; return (${sanitized})`)();
+      // Handle percentage logic
+      sanitized = sanitized.replace(/(\d+(\.\d+)?|\))%/g, "($1/100)");
 
-    if (isNaN(result) || result === undefined) {
+      // Evaluate calculated values safely using Function constructor
+      const result = new Function(`"use strict"; return (${sanitized})`)();
+
+      if (result === undefined || isNaN(result) || !isFinite(result)) {
+        display.value = "Error";
+        expression = "";
+      } else {
+        const formatted =
+          typeof result === "number" && !Number.isInteger(result)
+            ? parseFloat(result.toFixed(8))
+            : result;
+        display.value = formatted;
+        expression = formatted.toString();
+      }
+    } catch (err) {
       display.value = "Error";
       expression = "";
-    } else {
-      const formatted =
-        typeof result === "number" && !Number.isInteger(result)
-          ? parseFloat(result.toPrecision(12))
-          : result;
-      display.value = formatted;
-      expression = formatted.toString();
     }
-  } catch (err) {
-    display.value = "Error";
-    expression = "";
   }
-}
+
+  function showMemoryToast() {
+    subDisplay.textContent = `Memory: ${memory}`;
+  }
+});

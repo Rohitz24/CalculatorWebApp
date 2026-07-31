@@ -10,43 +10,52 @@
   <div class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">🌙</div>
 
   <div class="calculator" role="application" aria-label="smart calculator">
-    <input type="text" id="display" disabled aria-label="calculator display" />
+    <div class="display-container">
+      <div id="sub-display" class="sub-display" aria-label="expression display"></div>
+      <input type="text" id="display" readonly aria-label="calculator display" placeholder="0" />
+    </div>
 
     <div class="buttons" role="grid">
-  <button data-func>MC</button>
-  <button data-func>MR</button>
-  <button data-func>M+</button>
-  <button data-func>M-</button>
+      <!-- Memory functions -->
+      <button data-func class="btn-func">MC</button>
+      <button data-func class="btn-func">MR</button>
+      <button data-func class="btn-func">M+</button>
+      <button data-func class="btn-func">M-</button>
 
-  <button data-func>C</button>
-  <button data-func>DEL</button>
-  <button data-func>(</button>
-  <button data-func>)</button>
+      <!-- Clear & Parentheses -->
+      <button data-func class="btn-func">C</button>
+      <button data-func class="btn-func">DEL</button>
+      <button data-func class="btn-func">(</button>
+      <button data-func class="btn-func">)</button>
 
-  <button data-op>%</button>
-  <button data-op>√</button>
-  <button data-op>÷</button>
-  <button data-op>*</button>
+      <!-- Operations -->
+      <button data-op class="btn-op">%</button>
+      <button data-op class="btn-op">√</button>
+      <button data-op class="btn-op">÷</button>
+      <button data-op class="btn-op">*</button>
 
-  <button>7</button>
-  <button>8</button>
-  <button>9</button>
-  <button data-op>-</button>
+      <!-- Row 1 -->
+      <button class="btn-num">7</button>
+      <button class="btn-num">8</button>
+      <button class="btn-num">9</button>
+      <button data-op class="btn-op">-</button>
 
-  <button>4</button>
-  <button>5</button>
-  <button>6</button>
-  <button data-op>+</button>
+      <!-- Row 2 -->
+      <button class="btn-num">4</button>
+      <button class="btn-num">5</button>
+      <button class="btn-num">6</button>
+      <button data-op class="btn-op">+</button>
 
-  <button>1</button>
-  <button>2</button>
-  <button>3</button>
-  <button data-op>=</button>
+      <!-- Row 3 -->
+      <button class="btn-num">1</button>
+      <button class="btn-num">2</button>
+      <button class="btn-num">3</button>
+      <button data-op class="btn-op btn-equals">=</button>
 
-  <button>.</button>
-  <button>0</button>
-</div>
-
+      <!-- Row 4 -->
+      <button class="btn-num">.</button>
+      <button class="btn-num btn-zero">0</button>
+    </div>
   </div>
 
   <script src="script.js"></script>
