@@ -3,58 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Calculator</title>
+  <title>Minimal Dynamic Calculator</title>
   <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">🌙</div>
 
-  <div class="calculator" role="application" aria-label="smart calculator">
-    <div class="display-container">
-      <div id="sub-display" class="sub-display" aria-label="expression display"></div>
-      <input type="text" id="display" readonly aria-label="calculator display" placeholder="0" />
+  <div class="calculator" id="calculator">
+    <!-- Top Header Bar with Mode Toggle -->
+    <div class="calc-header">
+      <button class="toggle-mode-btn" id="mode-toggle">
+        <span class="icon">fx</span>
+        <span class="label">Scientific</span>
+      </button>
+      <button class="angle-btn" id="deg-btn">DEG</button>
     </div>
 
-    <div class="buttons" role="grid">
-      <!-- Memory functions -->
-      <button data-func class="btn-func">MC</button>
-      <button data-func class="btn-func">MR</button>
-      <button data-func class="btn-func">M+</button>
-      <button data-func class="btn-func">M-</button>
+    <!-- Display Screen -->
+    <div class="display-container">
+      <div id="sub-display" class="sub-display"></div>
+      <input type="text" id="display" placeholder="0" readonly />
+    </div>
 
-      <!-- Clear & Parentheses -->
-      <button data-func class="btn-func">C</button>
-      <button data-func class="btn-func">DEL</button>
-      <button data-func class="btn-func">(</button>
-      <button data-func class="btn-func">)</button>
+    <!-- Main Container -->
+    <div class="keypad-container">
+      
+      <!-- Scientific Section (Hidden by default) -->
+      <div class="scientific-panel" id="scientific-panel">
+        <button class="btn btn-sci" data-func="sin">sin</button>
+        <button class="btn btn-sci" data-func="cos">cos</button>
+        <button class="btn btn-sci" data-func="tan">tan</button>
+        <button class="btn btn-sci" data-func="asin">asin</button>
+        <button class="btn btn-sci" data-func="acos">acos</button>
+        <button class="btn btn-sci" data-func="atan">atan</button>
 
-      <!-- Operations -->
-      <button data-op class="btn-op">%</button>
-      <button data-op class="btn-op">√</button>
-      <button data-op class="btn-op">÷</button>
-      <button data-op class="btn-op">*</button>
+        <button class="btn btn-sci" data-func="sinh">sinh</button>
+        <button class="btn btn-sci" data-func="cosh">cosh</button>
+        <button class="btn btn-sci" data-func="tanh">tanh</button>
+        <button class="btn btn-sci" data-func="ln">ln</button>
+        <button class="btn btn-sci" data-func="log">log</button>
+        <button class="btn btn-sci" data-val="e">e</button>
 
-      <!-- Row 1 -->
-      <button class="btn-num">7</button>
-      <button class="btn-num">8</button>
-      <button class="btn-num">9</button>
-      <button data-op class="btn-op">-</button>
+        <button class="btn btn-sci" data-func="sqrt">√</button>
+        <button class="btn btn-sci" data-func="sqr">x²</button>
+        <button class="btn btn-sci" data-val="^">xⁿ</button>
+        <button class="btn btn-sci" data-val="π">π</button>
+        <button class="btn btn-sci" data-func="fact">n!</button>
+        <button class="btn btn-sci" data-func="abs">|x|</button>
+      </div>
 
-      <!-- Row 2 -->
-      <button class="btn-num">4</button>
-      <button class="btn-num">5</button>
-      <button class="btn-num">6</button>
-      <button data-op class="btn-op">+</button>
+      <!-- Basic Keypad -->
+      <div class="basic-panel">
+        <button class="btn btn-danger" data-action="clear">C</button>
+        <button class="btn btn-func" data-action="delete">⌫</button>
+        <button class="btn btn-func" data-val="(">(</button>
+        <button class="btn btn-func" data-val=")">)</button>
 
-      <!-- Row 3 -->
-      <button class="btn-num">1</button>
-      <button class="btn-num">2</button>
-      <button class="btn-num">3</button>
-      <button data-op class="btn-op btn-equals">=</button>
+        <button class="btn btn-num" data-val="7">7</button>
+        <button class="btn btn-num" data-val="8">8</button>
+        <button class="btn btn-num" data-val="9">9</button>
+        <button class="btn btn-op" data-val="÷">÷</button>
 
-      <!-- Row 4 -->
-      <button class="btn-num">.</button>
-      <button class="btn-num btn-zero">0</button>
+        <button class="btn btn-num" data-val="4">4</button>
+        <button class="btn btn-num" data-val="5">5</button>
+        <button class="btn btn-num" data-val="6">6</button>
+        <button class="btn btn-op" data-val="*">×</button>
+
+        <button class="btn btn-num" data-val="1">1</button>
+        <button class="btn btn-num" data-val="2">2</button>
+        <button class="btn btn-num" data-val="3">3</button>
+        <button class="btn btn-op" data-val="-">-</button>
+
+        <button class="btn btn-num" data-val="0">0</button>
+        <button class="btn btn-num" data-val=".">.</button>
+        <button class="btn btn-op" data-val="%">%</button>
+        <button class="btn btn-op" data-val="+">+</button>
+
+        <button class="btn btn-equals" data-action="calculate">=</button>
+      </div>
+
     </div>
   </div>
 

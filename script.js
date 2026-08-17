@@ -1,134 +1,133 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const calculator = document.getElementById("calculator");
   const display = document.getElementById("display");
   const subDisplay = document.getElementById("sub-display");
-  const buttons = document.querySelectorAll("button");
-  const themeToggle = document.getElementById("theme-toggle");
+  const modeToggle = document.getElementById("mode-toggle");
+  const degBtn = document.getElementById("deg-btn");
 
-  let memory = 0;
   let expression = "";
+  let isDegree = true;
 
-  // Theme Toggle Logic
-  themeToggle.addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-    themeToggle.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+  // Toggle Scientific Mode Expansion
+  modeToggle.addEventListener("click", () => {
+    calculator.classList.toggle("scientific-active");
   });
 
-  // Handle Button Clicks
-  buttons.forEach((btn) => {
+  // Toggle Angle Unit (DEG/RAD)
+  degBtn.addEventListener("click", () => {
+    isDegree = !isDegree;
+    degBtn.textContent = isDegree ? "DEG" : "RAD";
+  });
+
+  // Handle All Button Interactions
+  document.querySelectorAll(".btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const value = btn.textContent.trim();
-      handleInput(value);
+      const action = btn.dataset.action;
+      const val = btn.dataset.val;
+      const func = btn.dataset.func;
+
+      if (action === "clear") clearAll();
+      else if (action === "delete") deleteLast();
+      else if (action === "calculate") calculate();
+      else if (func) handleFunction(func);
+      else if (val) appendValue(val);
     });
   });
 
-  // Keyboard Navigation & Input Support
-  document.addEventListener("keydown", (event) => {
-    const key = event.key;
-
-    if (/[0-9.]/.test(key)) {
-      handleInput(key);
-    } else if (key === "+" || key === "-" || key === "*" || key === "/") {
-      const opMap = { "/": "÷", "*": "*" };
-      handleInput(opMap[key] || key);
-    } else if (key === "%" || key === "(" || key === ")") {
-      handleInput(key);
-    } else if (key === "Enter" || key === "=") {
-      event.preventDefault();
-      handleInput("=");
-    } else if (key === "Backspace") {
-      handleInput("DEL");
-    } else if (key === "Escape" || key.toLowerCase() === "c") {
-      handleInput("C");
-    }
-  });
-
-  function handleInput(value) {
-    switch (value) {
-      case "C":
-        expression = "";
-        display.value = "";
-        subDisplay.textContent = "";
-        break;
-
-      case "DEL":
-        expression = expression.slice(0, -1);
-        display.value = expression;
-        break;
-
-      case "=":
-        evaluateExpression();
-        break;
-
-      case "M+":
-        memory += parseFloat(display.value || 0);
-        showMemoryToast();
-        break;
-
-      case "M-":
-        memory -= parseFloat(display.value || 0);
-        showMemoryToast();
-        break;
-
-      case "MR":
-        display.value = memory.toString();
-        expression = memory.toString();
-        break;
-
-      case "MC":
-        memory = 0;
-        showMemoryToast();
-        break;
-
-      default:
-        expression += value;
-        display.value = expression;
-        break;
-    }
+  function appendValue(val) {
+    expression += val;
+    display.value = expression;
   }
 
-  function evaluateExpression() {
+  function clearAll() {
+    expression = "";
+    display.value = "";
+    subDisplay.textContent = "";
+  }
+
+  function deleteLast() {
+    expression = expression.slice(0, -1);
+    display.value = expression;
+  }
+
+  function handleFunction(funcName) {
+    switch (funcName) {
+      case "sqr":
+        expression += "^2";
+        break;
+      case "sqrt":
+        expression += "√(";
+        break;
+      case "fact":
+        expression += "!";
+        break;
+      case "abs":
+        expression += "abs(";
+        break;
+      default:
+        expression += `${funcName}(`;
+        break;
+    }
+    display.value = expression;
+  }
+
+  // Keyboard Navigation
+  document.addEventListener("keydown", (e) => {
+    if (/[0-9.()\-+*\/^%]/.test(e.key)) appendValue(e.key);
+    else if (e.key === "Enter") calculate();
+    else if (e.key === "Backspace") deleteLast();
+    else if (e.key === "Escape") clearAll();
+  });
+
+  // Safe Math Evaluator
+  function calculate() {
     if (!expression) return;
+    subDisplay.textContent = expression + " =";
 
     try {
-      subDisplay.textContent = expression + " =";
-      let sanitized = expression;
+      let parsed = expression;
 
-      // Replace visually presented operators with JavaScript math equivalents
-      sanitized = sanitized.replace(/÷/g, "/");
+      parsed = parsed.replace(/π/g, "Math.PI").replace(/e/g, "Math.E");
+      parsed = parsed.replace(/÷/g, "/").replace(/×/g, "*");
+      parsed = parsed.replace(/√\(/g, "Math.sqrt(");
+      parsed = parsed.replace(/\^/g, "**");
 
-      // Handle implicit multiplication (e.g., 5(2) -> 5*(2))
-      sanitized = sanitized.replace(/(\d|\))\s*\(/g, "$1*(");
-      sanitized = sanitized.replace(/\)\s*(\d|\()/g, ")*$1");
-      sanitized = sanitized.replace(/(\d|\))\s*√/g, "$1*Math.sqrt");
+      parsed = parsed.replace(/abs\(/g, "Math.abs(");
+      parsed = parsed.replace(/ln\(/g, "Math.log(");
+      parsed = parsed.replace(/log\(/g, "Math.log10(");
 
-      // Handle square root logic
-      sanitized = sanitized.replace(/√\s*\(/g, "Math.sqrt(");
-      sanitized = sanitized.replace(/√\s*([0-9]+(?:\.[0-9]+)?)/g, "Math.sqrt($1)");
+      const trigs = ["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh"];
+      trigs.forEach((fn) => {
+        const regex = new RegExp(`${fn}\\(([^)]+)\\)`, "g");
+        parsed = parsed.replace(regex, (match, p1) => {
+          if (["sin", "cos", "tan"].includes(fn) && isDegree) {
+            return `Math.${fn}((${p1}) * Math.PI / 180)`;
+          }
+          return `Math.${fn}(${p1})`;
+        });
+      });
 
-      // Handle percentage logic
-      sanitized = sanitized.replace(/(\d+(\.\d+)?|\))%/g, "($1/100)");
+      parsed = parsed.replace(/(\d+)!/g, (match, n) => factorial(parseInt(n)));
 
-      // Evaluate calculated values safely using Function constructor
-      const result = new Function(`"use strict"; return (${sanitized})`)();
+      const result = new Function(`"use strict"; return (${parsed})`)();
 
-      if (result === undefined || isNaN(result) || !isFinite(result)) {
+      if (isNaN(result) || !isFinite(result)) {
         display.value = "Error";
-        expression = "";
       } else {
-        const formatted =
-          typeof result === "number" && !Number.isInteger(result)
-            ? parseFloat(result.toFixed(8))
-            : result;
+        const formatted = Number.isInteger(result) ? result : parseFloat(result.toFixed(8));
         display.value = formatted;
         expression = formatted.toString();
       }
     } catch (err) {
       display.value = "Error";
-      expression = "";
     }
   }
 
-  function showMemoryToast() {
-    subDisplay.textContent = `Memory: ${memory}`;
+  function factorial(n) {
+    if (n < 0) return NaN;
+    if (n === 0 || n === 1) return 1;
+    let res = 1;
+    for (let i = 2; i <= n; i++) res *= i;
+    return res;
   }
 });
